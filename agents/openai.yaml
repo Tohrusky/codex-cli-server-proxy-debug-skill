@@ -1,0 +1,7 @@
+interface:
+  display_name: "Codex CLI Proxy Debug"
+  short_description: "Diagnose remote Codex CLI proxy hangs safely"
+  default_prompt: "Use $codex-cli-server-proxy-debug-skill to diagnose why Codex CLI hangs behind a remote proxy."
+
+policy:
+  allow_implicit_invocation: true
