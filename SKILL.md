@@ -15,6 +15,12 @@ Use an evidence ladder. Do not assume that access to a generic website proves th
 - Separate network failures from authentication, quota, sandbox-prerequisite, and model-service failures.
 - Verify version-sensitive configuration against current official OpenAI documentation or the installed CLI before applying it.
 
+## High-signal diagnosis: stale app-server
+
+Prioritize a stale background service when `codex exec` succeeds but the interactive TUI retries or hangs, Codex logs show `rpc.transport="unix_socket"`, and the serving `codex ... app-server --listen ...` process predates proxy setup. The fresh `codex exec` process can inherit the current shell proxy while the older app-server cannot; enabling Clash later does not retroactively modify `/proc/<pid>/environ`.
+
+First perform a read-only comparison between the current shell's whitelisted proxy variables and the exact app-server process environment. Only after confirming the mismatch should you restart that specific background service, with authorization and a verified recovery path. Then verify the new PID inherited the intended proxy variables and test a fresh TUI.
+
 ## Workflow
 
 1. Establish the symptom matrix with a fresh process: current CLI version, `codex exec`, interactive TUI, and whether the request travels through a long-lived app-server.
@@ -28,3 +34,5 @@ Use an evidence ladder. Do not assume that access to a generic website proves th
 Run `scripts/probe_codex_proxy.sh --help` for a safe, read-only first pass. Add `--run-codex-exec` only when a real model request and its usage cost are acceptable.
 
 Read [references/diagnostic-playbook.md](references/diagnostic-playbook.md) for commands, interpretations, restart safety, version-sensitive configuration, and rollback steps.
+
+When the host uses [`nelvko/clash-for-linux-install`](https://github.com/nelvko/clash-for-linux-install), read [references/clash-for-linux-install-quick-ops.md](references/clash-for-linux-install-quick-ops.md) for the relevant `clashctl` commands and the environment-inheritance caveat.

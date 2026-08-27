@@ -77,6 +77,18 @@ Do not pick a node only because its generic latency is lowest. Prefer a node tha
 
 ## 4. Distinguish direct CLI from app-server traffic
 
+### High-signal stale-process signature
+
+Treat this combination as a strong lead rather than a generic proxy failure:
+
+- A fresh `codex exec` request succeeds.
+- A fresh interactive TUI repeatedly waits or retries on an approximately fixed timeout.
+- Codex logs show `rpc.transport="unix_socket"`, so the TUI request is served through an existing app-server.
+- The `codex ... app-server --listen ...` process has been running since before the proxy was enabled.
+- The current shell has proxy variables but `/proc/<app-server-pid>/environ` does not, or the values differ.
+
+The direct process and the TUI are then using different network environments. Starting Clash or exporting proxy variables in a newer shell cannot retroactively update an existing process environment.
+
 List only relevant processes:
 
 ```bash
@@ -94,6 +106,8 @@ tr '\0' '\n' </proc/<app-server-pid>/environ \
 ```
 
 If the shell has proxy variables but the app-server does not, the service likely started before the proxy environment was configured. This explains the common split where `codex exec` works but a desktop-integrated TUI uses `rpc.transport="unix_socket"` and stalls.
+
+Keep diagnosis and mutation separate: confirm the mismatch read-only first, then request authorization to restart the exact app-server. After it restarts, resolve the new PID and repeat the same whitelisted environment check before testing the TUI.
 
 Before restarting anything:
 
