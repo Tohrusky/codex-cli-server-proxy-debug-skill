@@ -1,3 +1,5 @@
+>>> (26/11) 新版本 codex cli 似乎已经没有这个问题了，仅供参考
+
 # Codex CLI Server Proxy Debug Skill
 
 一个可复用的 Codex skill，用于排查远端 Linux 服务器上 Codex CLI 经 Clash/Mihomo 代理时出现的卡住、超时、WebSocket 回退、Apps/MCP 启动失败和节点可用性差异。
